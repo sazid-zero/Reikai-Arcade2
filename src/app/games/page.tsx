@@ -1,3 +1,4 @@
+import { Suspense } from 'react'
 import { getActiveCatalog, normalizeProductImageUrl } from '@/lib/catalog'
 import GamesPageClient from './games-client'
 
@@ -72,5 +73,9 @@ export default async function GamesPage() {
 
   const games = Array.from(productMap.values())
 
-  return <GamesPageClient games={games} />
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-black" />}>
+      <GamesPageClient games={games} />
+    </Suspense>
+  )
 }

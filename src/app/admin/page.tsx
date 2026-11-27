@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
-import { Package, Store, ShieldCheck, ShoppingCart, TrendingUp, Users, Layers, AlertCircle, Key, LogOut, Video, Crown } from 'lucide-react'
+import { Package, Store, ShieldCheck, ShoppingCart, TrendingUp, Users, Layers, AlertCircle, Key, LogOut, Video, Crown, Sparkles, SlidersHorizontal } from 'lucide-react'
 import { getAdminSession } from '@lib/admin-auth'
 import { getAdminCatalog, getAdminMetrics, getAdminOrders, logoutAdminAction } from './actions'
 
@@ -117,6 +117,8 @@ export default async function AdminPage() {
               { href: '/admin/subscriptions', label: 'Subscriptions', desc: 'PS Plus, Game Pass & more', icon: Crown },
               { href: '/admin/tutorial-video', label: 'Tutorial Video', desc: 'Homepage video player & uploads', icon: Video },
               { href: '/admin/banners', label: 'Banner Carousel', desc: 'Homepage showcase slides & order', icon: Layers },
+              { href: '/admin/filtered-categories', label: 'Curated Categories', desc: 'Budget & Curated Cards', icon: Sparkles },
+              { href: '/admin/filters', label: 'Sidebar Filters', desc: 'Price, Brands & Facets', icon: SlidersHorizontal },
               { href: '/admin/digital-codes', label: 'Digital Codes Vault', desc: 'Keys & Instant Delivery', icon: Key },
               { href: '/admin/inventory', label: 'Inventory', desc: 'Stock levels', icon: Layers },
               { href: '/admin/orders', label: 'Orders', desc: `${recentOrders.length} total`, icon: ShoppingCart },

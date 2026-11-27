@@ -1,0 +1,14 @@
+{
+  "showPriceRange": true,
+  "showAvailability": true,
+  "showBrands": true,
+  "showCategories": true,
+  "maxPriceLimit": null,
+  "enableBrandSearch": true,
+  "defaultCollapsed": {
+    "availability": false,
+    "brand": false,
+    "category": false
+  },
+  "updatedAt": "2026-11-27T00:00:00.000Z"
+}

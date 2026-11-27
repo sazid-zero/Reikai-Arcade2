@@ -1,3 +1,4 @@
+import { Suspense } from 'react'
 import { getActiveCatalog, normalizeProductImageUrl } from '@/lib/catalog'
 import AccessoriesPageClient from './accessories-client'
 
@@ -70,5 +71,9 @@ export default async function AccessoriesPage() {
   }
 
   const accessories = Array.from(productMap.values())
-  return <AccessoriesPageClient accessories={accessories} />
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-black" />}>
+      <AccessoriesPageClient accessories={accessories} />
+    </Suspense>
+  )
 }

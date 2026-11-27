@@ -43,6 +43,8 @@ import { HomeBannerCarousel } from '@/components/home-banner-carousel';
 import { SiteHeader } from '@/components/site-header';
 import { SiteFooter } from '@/components/site-footer';
 import { FlashSale } from '@/components/flash-sale';
+import { FilteredCategories } from '@/components/filtered-categories';
+import { CategoryCylindricalCarousel, type CategorySlide } from '@/components/category-cylindrical-carousel';
 import { OrderTracker } from '@/components/order-tracker';
 
 
@@ -634,6 +636,63 @@ export default function StorefrontPage() {
     scrollToId('browse');
   };
 
+  const categorySlides: CategorySlide[] = useMemo(() => [
+    {
+      id: 'consoles',
+      num: '01',
+      name: 'Consoles',
+      desc: 'Official. Genuine. Next-gen.',
+      image: 'https://images.unsplash.com/photo-1606813907291-d86efa9b94db?w=600&q=80&auto=format&fit=crop',
+      action: () => setCategory('consoles'),
+      testId: 'button-category-consoles',
+    },
+    {
+      id: 'games',
+      num: '02',
+      name: 'Games',
+      desc: 'Digital, physical, exclusive.',
+      image: 'https://images.unsplash.com/photo-1677722016462-c1c367f02a40?q=80&w=871&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D',
+      action: () => setCategory('games'),
+      testId: 'button-category-games',
+    },
+    {
+      id: 'gear',
+      num: '03',
+      name: 'Setup Gear',
+      desc: 'Controllers, headsets & more.',
+      image: 'https://images.unsplash.com/photo-1592840496694-26d035b52b48?w=600&q=80&auto=format&fit=crop',
+      action: () => setCategory('gear'),
+      testId: 'button-category-gear',
+    },
+    {
+      id: 'top-ups',
+      num: '04',
+      name: 'Top-Ups',
+      desc: 'Fast, secure, instant.',
+      image: 'https://images.unsplash.com/photo-1542751371-adc38448a05e?w=600&q=80&auto=format&fit=crop',
+      action: () => { window.location.href = '/top-up'; },
+      testId: 'button-category-topups',
+    },
+    {
+      id: 'gift-cards',
+      num: '05',
+      name: 'Gift Cards',
+      desc: 'PSN, Steam, Google & Apple.',
+      image: 'https://blackhawknetwork.com/sites/default/files/2023-07/BHN-0623-digital-gifts_1200x560.jpg',
+      action: () => { window.location.href = '/gift-cards'; },
+      testId: 'button-category-giftcards',
+    },
+    {
+      id: 'subscriptions',
+      num: '06',
+      name: 'Subscriptions',
+      desc: 'PS Plus, Game Pass & EA Play.',
+      image: 'https://images.unsplash.com/photo-1593508512255-86ab42a8e620?w=600&q=80&auto=format&fit=crop',
+      action: () => { window.location.href = '/subscriptions'; },
+      testId: 'button-category-subscriptions',
+    },
+  ], []);
+
   return (
     <main className="site-shell noise" id="top">
       {/* Scroll progress indicator (hardware-accelerated, zero React re-renders) */}
@@ -667,6 +726,9 @@ export default function StorefrontPage() {
       {/* ── FLASH SALE ── */}
       <FlashSale />
 
+      {/* ── CURATED FILTERED CATEGORIES (Budget & Collections) ── */}
+      <FilteredCategories />
+
       <section className="sf-section" id="categories" aria-labelledby="categories-title">
         <div className="sf-section-inner">
           <div className="sf-section-head" data-reveal>
@@ -674,115 +736,7 @@ export default function StorefrontPage() {
             <h2 id="categories-title" className="sf-title">Browse by category.</h2>
           </div>
 
-          <div className="sf-cat-grid" data-reveal-group>
-            <button type="button" className="sf-cat-card" onClick={() => setCategory('consoles')} data-testid="button-category-consoles">
-              <div className="sf-cat-card-bg">
-                <img
-                  src="https://images.unsplash.com/photo-1606813907291-d86efa9b94db?w=600&q=80&auto=format&fit=crop"
-                  alt=""
-                  aria-hidden="true"
-                  loading="lazy"
-                  decoding="async"
-                />
-              </div>
-              <div className="sf-cat-card-body">
-                <span className="sf-cat-num">01</span>
-                <strong className="sf-cat-name">Consoles</strong>
-                <span className="sf-cat-desc">Official. Genuine. Next-gen.</span>
-              </div>
-              <ArrowDownRight size={16} className="sf-cat-arrow" />
-            </button>
-
-            <button type="button" className="sf-cat-card" onClick={() => setCategory('games')} data-testid="button-category-games">
-              <div className="sf-cat-card-bg">
-                <img
-                  src="https://images.unsplash.com/photo-1677722016462-c1c367f02a40?q=80&w=871&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D"
-                  alt=""
-                  aria-hidden="true"
-                  loading="lazy"
-                  decoding="async"
-                />
-              </div>
-              <div className="sf-cat-card-body">
-                <span className="sf-cat-num">02</span>
-                <strong className="sf-cat-name">Games</strong>
-                <span className="sf-cat-desc">Digital, physical, exclusive.</span>
-              </div>
-              <ArrowDownRight size={16} className="sf-cat-arrow" />
-            </button>
-
-            <button type="button" className="sf-cat-card" onClick={() => setCategory('gear')} data-testid="button-category-gear">
-              <div className="sf-cat-card-bg">
-                <img
-                  src="https://images.unsplash.com/photo-1592840496694-26d035b52b48?w=600&q=80&auto=format&fit=crop"
-                  alt=""
-                  aria-hidden="true"
-                  loading="lazy"
-                  decoding="async"
-                />
-              </div>
-              <div className="sf-cat-card-body">
-                <span className="sf-cat-num">03</span>
-                <strong className="sf-cat-name">Setup Gear</strong>
-                <span className="sf-cat-desc">Controllers, headsets &amp; more.</span>
-              </div>
-              <ArrowDownRight size={16} className="sf-cat-arrow" />
-            </button>
-
-            <button type="button" className="sf-cat-card" onClick={() => { window.location.href = '/top-up'; }} data-testid="button-category-topups">
-              <div className="sf-cat-card-bg">
-                <img
-                  src="https://images.unsplash.com/photo-1542751371-adc38448a05e?w=600&q=80&auto=format&fit=crop"
-                  alt=""
-                  aria-hidden="true"
-                  loading="lazy"
-                  decoding="async"
-                />
-              </div>
-              <div className="sf-cat-card-body">
-                <span className="sf-cat-num">04</span>
-                <strong className="sf-cat-name">Top-Ups</strong>
-                <span className="sf-cat-desc">Fast, secure, instant.</span>
-              </div>
-              <ArrowDownRight size={16} className="sf-cat-arrow" />
-            </button>
-
-            <button type="button" className="sf-cat-card" onClick={() => { window.location.href = '/gift-cards'; }} data-testid="button-category-giftcards">
-              <div className="sf-cat-card-bg">
-                <img
-                  src="https://blackhawknetwork.com/sites/default/files/2023-07/BHN-0623-digital-gifts_1200x560.jpg"
-                  alt=""
-                  aria-hidden="true"
-                  loading="lazy"
-                  decoding="async"
-                />
-              </div>
-              <div className="sf-cat-card-body">
-                <span className="sf-cat-num">05</span>
-                <strong className="sf-cat-name">Gift Cards</strong>
-                <span className="sf-cat-desc">PSN, Steam, Google &amp; Apple.</span>
-              </div>
-              <ArrowDownRight size={16} className="sf-cat-arrow" />
-            </button>
-
-            <button type="button" className="sf-cat-card" onClick={() => { window.location.href = '/subscriptions'; }} data-testid="button-category-subscriptions">
-              <div className="sf-cat-card-bg">
-                <img
-                  src="https://images.unsplash.com/photo-1593508512255-86ab42a8e620?w=600&q=80&auto=format&fit=crop"
-                  alt=""
-                  aria-hidden="true"
-                  loading="lazy"
-                  decoding="async"
-                />
-              </div>
-              <div className="sf-cat-card-body">
-                <span className="sf-cat-num">06</span>
-                <strong className="sf-cat-name">Subscriptions</strong>
-                <span className="sf-cat-desc">PS Plus, Game Pass &amp; EA Play.</span>
-              </div>
-              <ArrowDownRight size={16} className="sf-cat-arrow" />
-            </button>
-          </div>
+          <CategoryCylindricalCarousel categories={categorySlides} />
         </div>
       </section>
 
