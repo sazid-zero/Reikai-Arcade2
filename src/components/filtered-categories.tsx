@@ -108,7 +108,11 @@ export function FilteredCategories({ initialConfig }: FilteredCategoriesProps) {
 
               {/* Bottom: Item Count & Arrow */}
               <div className="flex items-center gap-2 font-mono text-xs sm:text-sm text-zinc-400 group-hover:text-white transition-colors mt-auto pt-1">
-                <span>{card.itemCount}</span>
+                <span>
+                  {card.liveItemCount !== undefined
+                    ? `${card.liveItemCount} item${card.liveItemCount !== 1 ? 's' : ''}`
+                    : card.itemCount}
+                </span>
                 <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-zinc-400 group-hover:text-white group-hover:translate-x-1.5 transition-all duration-300" />
               </div>
             </Link>

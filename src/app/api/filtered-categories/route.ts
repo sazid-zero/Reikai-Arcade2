@@ -21,6 +21,63 @@ async function getStoredFilteredCategories(): Promise<FilteredCategoriesConfig> 
   }
 }
 
+/**
+ * Parse minPrice / maxPrice (Taka) from a linkUrl like "/accessories?maxPrice=1000&minPrice=200".
+ * Returns values in PAISA (multiply by 100) for DB comparison.
+ */
+function parsePriceRange(linkUrl: string): { minPaisa: number | null; maxPaisa: number | null } {
+  try {
+    const url = new URL(linkUrl, 'http://localhost');
+    const min = url.searchParams.get('minPrice');
+    const max = url.searchParams.get('maxPrice');
+    return {
+      minPaisa: min !== null ? Math.round(Number(min) * 100) : null,
+      maxPaisa: max !== null ? Math.round(Number(max) * 100) : null,
+    };
+  } catch {
+    return { minPaisa: null, maxPaisa: null };
+  }
+}
+
+/**
+ * Count distinct active products (accessories) whose cheapest active variant price
+ * falls within [minPaisa, maxPaisa]. Falls back to null on any DB error.
+ */
+async function getLiveItemCount(
+  minPaisa: number | null,
+  maxPaisa: number | null
+): Promise<number | null> {
+  if (!process.env.DATABASE_URL) return null;
+  try {
+    const { db } = await import('@lib/db');
+    const { products, productVariants } = await import('@lib/db/src/schema');
+    const { eq, and, gte, lte, sql } = await import('drizzle-orm');
+
+    // Build price conditions on variants
+    const variantConditions = [eq(productVariants.active, true)];
+    if (minPaisa !== null) variantConditions.push(gte(productVariants.price, minPaisa));
+    if (maxPaisa !== null) variantConditions.push(lte(productVariants.price, maxPaisa));
+
+    // Count distinct products of type 'accessory' that have at least one variant in range
+    const result = await db
+      .selectDistinct({ id: products.id })
+      .from(products)
+      .innerJoin(
+        productVariants,
+        and(
+          eq(productVariants.productId, products.id),
+          ...variantConditions
+        )
+      )
+      .where(and(eq(products.status, 'active'), eq(products.type, 'accessory')));
+
+    return result.length;
+  } catch (err) {
+    console.warn('[filtered-categories] DB count error:', err);
+    return null;
+  }
+}
+
 export async function GET(request: Request) {
   const config = await getStoredFilteredCategories();
   const { searchParams } = new URL(request.url);
@@ -32,7 +89,16 @@ export async function GET(request: Request) {
         .filter((c) => c.active)
         .sort((a, b) => a.order - b.order);
 
-  return NextResponse.json({ ...config, cards });
+  // Enrich each card with a live count from the DB
+  const enrichedCards: FilteredCategoryCard[] = await Promise.all(
+    cards.map(async (card) => {
+      const { minPaisa, maxPaisa } = parsePriceRange(card.linkUrl);
+      const liveItemCount = await getLiveItemCount(minPaisa, maxPaisa);
+      return { ...card, liveItemCount: liveItemCount ?? undefined };
+    })
+  );
+
+  return NextResponse.json({ ...config, cards: enrichedCards });
 }
 
 export async function POST(request: Request) {

@@ -3,6 +3,7 @@ export type FilteredCategoryCard = {
   title: string;
   subtitle: string;
   itemCount: string;
+  liveItemCount?: number; // populated at runtime from DB; undefined if DB unavailable
   linkUrl: string;
   previewImages: string[];
   active: boolean;
