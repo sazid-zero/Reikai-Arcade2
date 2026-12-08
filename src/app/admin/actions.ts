@@ -125,6 +125,7 @@ export async function createProduct(input: z.input<typeof productSchema>) {
       specs: parsed.specs ?? {},
     })
     .returning()
+  revalidatePath('/')
   revalidatePath('/admin')
   revalidatePath('/games')
   revalidatePath('/accessories')
@@ -153,6 +154,7 @@ export async function updateProduct(id: string, input: z.input<typeof productSch
     specs: parsed.specs ?? {},
     updatedAt: new Date(),
   }).where(eq(products.id, id))
+  revalidatePath('/')
   revalidatePath('/admin')
   revalidatePath(`/admin/products/${id}`)
   revalidatePath('/games')
@@ -165,6 +167,7 @@ export async function updateProduct(id: string, input: z.input<typeof productSch
 export async function archiveProduct(id: string) {
   await requireAdmin()
   await db.update(products).set({ status: 'archived', updatedAt: new Date() }).where(eq(products.id, id))
+  revalidatePath('/')
   revalidatePath('/admin')
   revalidatePath('/games')
   revalidatePath('/accessories')
@@ -176,6 +179,7 @@ export async function archiveProduct(id: string) {
 export async function deleteProduct(id: string) {
   await requireAdmin()
   await db.delete(products).where(eq(products.id, id))
+  revalidatePath('/')
   revalidatePath('/admin')
   revalidatePath('/games')
   revalidatePath('/accessories')
@@ -222,12 +226,14 @@ export async function updateVariant(variantId: string, input: z.input<typeof var
     metadata: parsed.metadata ?? {},
     updatedAt: new Date(),
   }).where(eq(productVariants.id, variantId))
+  revalidatePath('/')
   revalidatePath('/admin')
 }
 
 export async function deleteVariant(variantId: string) {
   await requireAdmin()
   await db.delete(productVariants).where(eq(productVariants.id, variantId))
+  revalidatePath('/')
   revalidatePath('/admin')
 }
 

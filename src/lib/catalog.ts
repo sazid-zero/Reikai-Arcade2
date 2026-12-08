@@ -21,6 +21,7 @@ const productFields = {
   reviewCount: products.reviewCount,
   featured: products.featured,
   sortOrder: products.sortOrder,
+  createdAt: products.createdAt,
 }
 
 const variantFields = {

@@ -10426,3 +10426,68 @@ body:not(:has(.cinematic-hero-section)) main {
   .ot-input { padding: 12px 14px; font-size: 0.85rem; }
   .ot-submit { padding: 12px 16px; font-size: 0.78rem; }
 }
+
+/* ═══════════════════════════════════════════════════════════════════════════ */
+/* NEW DROPS SECTION                                                           */
+/* ═══════════════════════════════════════════════════════════════════════════ */
+.nd-section {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.055);
+}
+
+.nd-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.nd-header-left {
+  flex: 1;
+  min-width: 220px;
+}
+
+.nd-eyebrow-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.nd-spark-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #fff;
+}
+
+.nd-label {
+  margin: 0;
+}
+
+.nd-subtitle {
+  margin: 8px 0 0;
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.45);
+  max-width: 520px;
+}
+
+.nd-view-all {
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+@media (max-width: 768px) {
+  .nd-header {
+    align-items: flex-start;
+  }
+}

@@ -32,7 +32,7 @@ import {
   X,
   Zap,
 } from 'lucide-react';
-import type { Product } from '@/lib/products';
+import { getStorefrontProductHref, type Product } from '@/lib/products';
 import { ProductCard as StandardProductCard } from '@/components/product-card';
 import { useSearch } from '@/components/search-modal';
 import { normalizeProductImageUrl } from '@/lib/utils';
@@ -43,6 +43,7 @@ import { HomeBannerCarousel } from '@/components/home-banner-carousel';
 import { SiteHeader } from '@/components/site-header';
 import { SiteFooter } from '@/components/site-footer';
 import { FlashSale } from '@/components/flash-sale';
+import { NewDrops, NEW_DROPS_MAX_ITEMS } from '@/components/new-drops';
 import { FilteredCategories } from '@/components/filtered-categories';
 import { CategoryCylindricalCarousel, type CategorySlide } from '@/components/category-cylindrical-carousel';
 import { OrderTracker } from '@/components/order-tracker';
@@ -434,27 +435,15 @@ function scrollToId(id: string, lenis?: ReturnType<typeof useLenis>) {
 
 
 function ProductCard({ product, onAdd }: { product: Product; onAdd: (product: Product) => void }) {
-  const rawType = (product as any).rawType;
-  const detailHref =
-    product.type === 'games' || rawType === 'game'
-      ? `/games/${product.id}`
-      : product.type === 'gear' || rawType === 'accessory'
-      ? `/accessories/${product.id}`
-      : rawType === 'subscription' || product.subCategory?.toLowerCase().includes('subscription')
-      ? `/subscriptions`
-      : rawType === 'giftcard' || product.subCategory?.toLowerCase().includes('gift')
-      ? `/gift-cards`
-      : `/top-up`;
-
   return (
-    <StandardProductCard product={product} href={detailHref ?? undefined} onAdd={onAdd} />
+    <StandardProductCard product={product} href={getStorefrontProductHref(product)} onAdd={onAdd} />
   );
 }
 
-function mapDbRowsToProducts(rows: any[]): Product[] {
+function mapDbRowsToProducts(rows: any[], options?: { includeTopUps?: boolean }): Product[] {
   const map = new Map<string, any>()
   for (const r of rows) {
-    if (r.slug === 'free-fire' || r.type === 'topup') {
+    if (!options?.includeTopUps && (r.slug === 'free-fire' || r.type === 'topup')) {
       continue; // Game top-ups belong on the dedicated /top-up portal, not in the homepage console vault
     }
     if (!map.has(r.id)) {
@@ -466,6 +455,9 @@ function mapDbRowsToProducts(rows: any[]): Product[] {
       map.set(r.id, {
         id: r.slug,
         rawType: r.type,
+        variantId: r.variantId ?? undefined,
+        sku: r.sku ?? undefined,
+        createdAt: r.createdAt ? String(r.createdAt) : undefined,
         name: r.name,
         type: mappedType,
         category: mappedCategory,
@@ -496,15 +488,30 @@ function mapDbRowsToProducts(rows: any[]): Product[] {
       // Use lowest price variant
       if (r.price && (r.price / 100) < existing.price) {
         existing.price = r.price / 100;
+        existing.variantId = r.variantId ?? existing.variantId;
+        existing.sku = r.sku ?? existing.sku;
       }
     }
   }
   return Array.from(map.values());
 }
 
+function getRecentNewDrops(catalogProducts: Product[], maxItems = NEW_DROPS_MAX_ITEMS): Product[] {
+  return [...catalogProducts]
+    .sort((a, b) => {
+      const timeA = a.createdAt ? new Date(a.createdAt).getTime() : 0;
+      const timeB = b.createdAt ? new Date(b.createdAt).getTime() : 0;
+      return timeB - timeA;
+    })
+    .slice(0, maxItems);
+}
+
 export default function StorefrontPage() {
   const { addToCart, cartCount, setCartOpen } = useCart();
   const [liveProducts, setLiveProducts] = useState<Product[]>(products);
+  const [newDropsProducts, setNewDropsProducts] = useState<Product[]>(() =>
+    products.slice(0, NEW_DROPS_MAX_ITEMS)
+  );
   const [filter, setFilter] = useState<'all' | Product['type']>('all');
   const [catalogSearch, setCatalogSearch] = useState('');
   const [reducedMotion, setReducedMotion] = useState(false);
@@ -523,6 +530,10 @@ export default function StorefrontPage() {
           const mapped = mapDbRowsToProducts(data);
           if (mapped.length > 0) {
             setLiveProducts(mapped);
+          }
+          const allMapped = mapDbRowsToProducts(data, { includeTopUps: true });
+          if (allMapped.length > 0) {
+            setNewDropsProducts(getRecentNewDrops(allMapped, NEW_DROPS_MAX_ITEMS));
           }
         }
       })
@@ -725,6 +736,13 @@ export default function StorefrontPage() {
 
       {/* ── FLASH SALE ── */}
       <FlashSale />
+
+      {/* ── NEW DROPS (Recently Added Products) ── */}
+      <NewDrops
+        products={newDropsProducts}
+        onAdd={addToCart}
+        onBrowseAll={() => scrollToId('browse', lenis)}
+      />
 
       {/* ── CURATED FILTERED CATEGORIES (Budget & Collections) ── */}
       <FilteredCategories />

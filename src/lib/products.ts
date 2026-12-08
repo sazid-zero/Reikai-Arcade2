@@ -4,6 +4,10 @@ export type Product = {
   id: string;
   name: string;
   type: ProductType;
+  rawType?: string;
+  variantId?: string;
+  sku?: string;
+  createdAt?: string;
   label: string;
   price: number;
   originalPrice?: number;
@@ -1571,4 +1575,31 @@ export function getGameById(id: string): Product | undefined {
 
 export function getAccessoryById(id: string): Product | undefined {
   return ALL_PRODUCTS.find((p) => p.id === id && (p.category === 'accessories' || p.type === 'gear')) || ACCESSORIES.find(p => p.id === id);
+}
+
+/** Resolve the storefront detail route for a product card. */
+export function getStorefrontProductHref(product: Product): string {
+  const rawType = product.rawType;
+  if (product.type === 'games' || rawType === 'game') {
+    return `/games/${product.id}`;
+  }
+  if (product.type === 'gear' || rawType === 'accessory') {
+    return `/accessories/${product.id}`;
+  }
+  if (rawType === 'subscription') {
+    return `/subscriptions/${product.id}`;
+  }
+  if (rawType === 'giftcard') {
+    return `/gift-cards/${product.id}`;
+  }
+  if (rawType === 'topup') {
+    return `/top-up/${product.id}`;
+  }
+  if (product.subCategory?.toLowerCase().includes('subscription')) {
+    return '/subscriptions';
+  }
+  if (product.subCategory?.toLowerCase().includes('gift')) {
+    return '/gift-cards';
+  }
+  return '/top-up';
 }
